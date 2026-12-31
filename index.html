@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Red & Blue</title>
+  <style>
+    :root { --ink:#17171c; --paper:#f1ede3; --red:#b92d2d; --blue:#1e314c; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; overflow:hidden; background:#11131a; color:var(--ink); font-family:Impact, "Arial Narrow", sans-serif; }
+    #game { position:relative; height:100dvh; min-height:560px; overflow:hidden; background:#e9e4d7; }
+    #game:before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 25% 20%, rgba(255,255,255,.9), transparent 30%), linear-gradient(90deg, rgba(183,45,45,.22), transparent 48%, rgba(36,58,89,.18)); }
+    .brush { position:absolute; pointer-events:none; filter:contrast(1.15); opacity:.82; }
+    .brush.red { left:-9%; top:15%; width:58%; height:72%; background:radial-gradient(ellipse at 70% 55%, rgba(196,53,53,.9), rgba(196,53,53,.12) 68%, transparent 70%), repeating-linear-gradient(115deg, transparent 0 8px, rgba(196,53,53,.12) 9px 10px); clip-path:polygon(0 5%,78% 0,100% 30%,78% 100%,18% 94%,0 64%); }
+    .brush.blue { right:-8%; top:8%; width:63%; height:80%; background:radial-gradient(ellipse at 40% 50%, rgba(38,60,91,.38), rgba(38,60,91,.08) 58%, transparent 70%), repeating-linear-gradient(35deg, transparent 0 12px, rgba(38,60,91,.09) 13px 15px); clip-path:polygon(19% 0,100% 5%,100% 92%,67% 100%,36% 83%,0 47%); }
+    .topbar { position:absolute; z-index:20; left:0; right:0; top:0; height:58px; display:flex; align-items:center; justify-content:space-between; padding:10px 18px; border-bottom:3px solid #15151a; background:rgba(239,235,224,.92); }
+    .brand { letter-spacing:.12em; font-size:15px; }
+    .bar-actions { display:flex; gap:8px; }
+    button { font-family:inherit; cursor:pointer; }
+    .iconbtn { width:38px; height:38px; border:2px solid #17171c; border-radius:50%; background:rgba(255,255,255,.8); font-size:18px; box-shadow:2px 2px 0 #17171c; }
+    .iconbtn:active { transform:translate(2px,2px); box-shadow:none; }
+    .stage { position:absolute; inset:58px 0 0; display:grid; grid-template-columns:1fr 1fr; }
+    .character { position:absolute; bottom:-2%; width:min(42vw,390px); height:82%; z-index:3; filter:drop-shadow(4px 5px 0 rgba(20,20,25,.22)); }
+    #leftChar { left:2%; }
+    #rightChar { right:1%; }
+    .person { position:absolute; inset:0; }
+    .hair { position:absolute; left:21%; top:4%; width:48%; height:31%; background:#15171b; border-radius:48% 52% 35% 45%; transform:rotate(-7deg); clip-path:polygon(12% 8%,66% 0,92% 24%,83% 72%,100% 100%,64% 88%,52% 100%,36% 78%,5% 91%,13% 55%,0 38%); }
+    .face { position:absolute; left:31%; top:14%; width:27%; height:25%; background:#efc8b2; border-radius:43% 43% 48% 48%; transform:rotate(-5deg); border:3px solid #202029; }
+    .face:after { content:""; position:absolute; right:20%; top:43%; width:7%; height:7%; border-radius:50%; background:#17171c; box-shadow:-38px 2px 0 #17171c; }
+    .neck { position:absolute; left:39%; top:36%; width:12%; height:12%; background:#e8b79c; border:3px solid #202029; }
+    .coat-left { position:absolute; left:10%; top:42%; width:47%; height:55%; background:#a42b2d; border:4px solid #202029; clip-path:polygon(22% 0,74% 3%,100% 25%,82% 100%,8% 100%,0 55%); }
+    .coat-left:after { content:""; position:absolute; left:48%; top:0; width:8%; height:100%; background:#e5ddd0; transform:rotate(-9deg); }
+    .arm-left { position:absolute; left:31%; top:52%; width:37%; height:48%; background:#ba3737; border:4px solid #202029; border-radius:40% 20% 30% 30%; transform:rotate(-20deg); }
+    .pants-left { position:absolute; left:28%; bottom:0; width:29%; height:19%; background:#4b4b55; border:4px solid #202029; clip-path:polygon(10% 0,91% 0,100% 100%,48% 100%,42% 20%,38% 100%,0 100%); }
+    #rightChar .hair { left:38%; top:5%; width:46%; height:25%; background:#1b1d23; transform:rotate(7deg); clip-path:polygon(8% 20%,38% 0,82% 8%,100% 50%,83% 100%,61% 73%,20% 100%,0 58%); }
+    #rightChar .face { left:43%; top:13%; width:24%; height:23%; background:#dac3b2; transform:rotate(5deg); }
+    #rightChar .face:after { right:25%; top:43%; box-shadow:-30px 2px 0 #17171c; }
+    #rightChar .neck { left:48%; top:34%; }
+    .coat-right { position:absolute; right:2%; top:39%; width:55%; height:59%; background:#263950; border:4px solid #202029; clip-path:polygon(20% 0,68% 4%,100% 21%,85% 100%,18% 100%,0 64%); }
+    .coat-right:before { content:""; position:absolute; inset:5% 12% 0 48%; background:repeating-linear-gradient(90deg, transparent 0 12px, rgba(220,220,210,.15) 13px 15px); transform:rotate(-4deg); }
+    .arm-right { position:absolute; right:34%; top:50%; width:35%; height:48%; background:#314a67; border:4px solid #202029; border-radius:30%; transform:rotate(17deg); }
+    .pants-right { position:absolute; right:19%; bottom:0; width:43%; height:17%; background:#20262e; border:4px solid #202029; clip-path:polygon(15% 0,100% 0,82% 100%,38% 100%,34% 24%,20% 100%,0 100%); }
+    .dialogue-zone { position:absolute; z-index:10; inset:58px 0 0; pointer-events:none; }
+    .bubble { position:absolute; min-width:170px; max-width:330px; padding:14px 18px 12px; background:var(--paper); border:4px solid #17171c; border-radius:50%; text-align:center; font-size:clamp(14px,2.1vh,21px); line-height:1.05; letter-spacing:.01em; pointer-events:auto; filter:drop-shadow(3px 4px 0 rgba(0,0,0,.16)); transition:.25s ease; }
+    .bubble.dark { background:#1b1d24; color:#eeeae1; border-radius:24% 48% 24% 48%; }
+    .bubble.dark:after { content:""; position:absolute; left:-5%; bottom:-16%; width:30%; height:30%; background:#1b1d24; clip-path:polygon(0 0,100% 15%,30% 100%); }
+    .bubble:empty { display:none; }
+    #b1 { left:5%; top:3%; width:38%; }
+    #b2 { right:4%; top:3%; width:36%; }
+    #b3 { left:-1%; top:28%; width:31%; }
+    #b4 { right:-1%; top:25%; width:31%; }
+    #b5 { left:-3%; top:49%; width:31%; }
+    #b6 { right:-1%; top:48%; width:30%; }
+    #b7 { left:-1%; bottom:5%; width:34%; }
+    #b8 { right:-2%; bottom:4%; width:31%; }
+    .bubble.selected { transform:scale(1.08) rotate(-2deg); border-color:#b92d2d; box-shadow:0 0 0 5px rgba(185,45,45,.18); }
+    .choices { position:absolute; z-index:30; left:50%; bottom:22px; transform:translateX(-50%); display:flex; gap:10px; pointer-events:auto; }
+    .choice { border:3px solid #17171c; background:#f5f1e6; border-radius:999px; padding:10px 14px; font-size:14px; box-shadow:3px 3px 0 #17171c; }
+    .choice.darkchoice { background:#202938; color:white; }
+    .choice:active { transform:translate(3px,3px); box-shadow:none; }
+    #speakerTag { position:absolute; z-index:31; left:50%; bottom:78px; transform:translateX(-50%); background:#17171c; color:white; border-radius:999px; padding:7px 12px; font-size:12px; letter-spacing:.12em; opacity:0; transition:.2s; }
+    #speakerTag.show { opacity:1; }
+    .ending { position:absolute; z-index:40; inset:58px 0 0; display:none; place-items:center; background:rgba(239,235,224,.88); backdrop-filter:blur(4px); }
+    .ending.show { display:grid; }
+    .ending-card { width:min(520px,86vw); border:4px solid #17171c; background:#f5f1e6; padding:28px; text-align:center; box-shadow:10px 10px 0 #17171c; }
+    .ending-card h1 { margin:0 0 10px; font-size:clamp(28px,7vw,48px); }
+    .ending-card p { font-family:Georgia, serif; line-height:1.5; }
+    @media (max-width:700px) { .character { width:50vw; height:78%; } #leftChar { left:-8%; } #rightChar { right:-9%; } .bubble { min-width:120px; padding:9px 10px; font-size:clamp(12px,2.1vh,17px); } #b1,#b2 { top:2%; } #b3,#b4 { top:26%; } #b5,#b6 { top:47%; } #b7,#b8 { bottom:8%; } .choices { bottom:12px; } }
+  </style>
+</head>
+<body>
+<div id="game">
+  <div class="brush red"></div><div class="brush blue"></div>
+  <header class="topbar"><div class="brand">RED &amp; BLUE</div><div class="bar-actions"><button class="iconbtn" id="mute" aria-label="Toggle sound">♪</button><button class="iconbtn" id="reset" aria-label="Restart">↻</button></div></header>
+  <main class="stage">
+    <div id="leftChar" class="character"><div class="person"><div class="hair"></div><div class="face"></div><div class="neck"></div><div class="arm-left"></div><div class="coat-left"></div><div class="pants-left"></div></div></div>
+    <div id="rightChar" class="character"><div class="person"><div class="hair"></div><div class="face"></div><div class="neck"></div><div class="arm-right"></div><div class="coat-right"></div><div class="pants-right"></div></div></div>
+  </main>
+  <div class="dialogue-zone">
+    <div class="bubble" id="b1">I HEAR THAT A LOT.</div>
+    <div class="bubble dark" id="b2">I’M USUALLY THE TALLEST PERSON WHEREVER I GO, BUT YOU’RE REALLY TALL.</div>
+    <div class="bubble" id="b3">ARE THERE PEOPLE WHO AREN’T SCARED OF YOU?</div>
+    <div class="bubble dark" id="b4">WHY WERE YOU SCARED WHEN YOU SAW ME?</div>
+    <div class="bubble" id="b5">BECAUSE YOU’D FOLLOW ME.</div>
+    <div class="bubble dark" id="b6">IF THAT’S SO, WHY DIDN’T YOU RUN AWAY?</div>
+    <div class="bubble" id="b7">I DON’T HAVE A RELIGION.</div>
+    <div class="bubble dark" id="b8">WHAT FAIRY TALES DO YOU LIKE?</div>
+  </div>
+  <div id="speakerTag">LUMEN</div>
+  <div class="choices" id="choices">
+    <button class="choice" data-line="7">I have no religion</button>
+    <button class="choice darkchoice" data-line="8">Tell a fairy tale</button>
+  </div>
+  <div class="ending" id="ending"><div class="ending-card"><h1 id="endingTitle">A DIFFERENT ROAD</h1><p id="endingText"></p><button class="choice" id="again">PLAY AGAIN</button></div></div>
+</div>
+<script>
+const bubbles=[...document.querySelectorAll('.bubble')];
+const choices=document.getElementById('choices');
+const speaker=document.getElementById('speakerTag');
+const ending=document.getElementById('ending');
+let step=0, muted=false, audioCtx=null;
+
+function tone(freq=220,duration=.08){
+  if(muted) return;
+  try { audioCtx ||= new (window.AudioContext||window.webkitAudioContext)(); const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.type='triangle'; o.frequency.value=freq; g.gain.setValueAtTime(.025,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration); o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+duration); } catch(e){}
+}
+
+function resetScene(){
+  step=0; ending.classList.remove('show'); bubbles.forEach((b,i)=>b.style.opacity=(i<2)?'1':'0');
+  speaker.classList.remove('show'); choices.innerHTML='<button class="choice" data-line="7">I have no religion</button><button class="choice darkchoice" data-line="8">Tell a fairy tale</button>'; bindChoices();
+}
+
+function bindChoices(){
+  choices.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
+    const line=Number(btn.dataset.line); bubbles.forEach(b=>b.classList.remove('selected'));
+    if(step<6){ step++; bubbles[step*2-1].style.opacity='1'; bubbles[step*2].style.opacity='1'; bubbles[step*2-1].classList.add('selected'); bubbles[step*2].classList.add('selected'); tone(180+step*28,.12); setTimeout(()=>bubbles.forEach(b=>b.classList.remove('selected')),650); }
+    const chosen=btn.dataset.line;
+    speaker.textContent=line===7?'MICA':'THE STRANGER'; speaker.classList.add('show'); setTimeout(()=>speaker.classList.remove('show'),900);
+    tone(line===7?170:260,.18);
+    setTimeout(()=>showEnding(line===7?0:1),850);
+  });
+}
+
+function showEnding(kind){
+  ending.classList.add('show');
+  document.getElementById('endingTitle').textContent=kind===0?'THE ORPHAN’S ROAD':'A STORY BETWEEN US';
+  document.getElementById('endingText').textContent=kind===0?'Some truths are too heavy for a hero. Mica walked on, and the stranger chose to follow—without an answer, only a shared silence.':'You offered one forgotten tale. The stranger listened, and for the first time, neither of you stood beneath the shadow alone.';
+}
+
+document.getElementById('mute').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'×':'♪';tone(200,.08)};
+document.getElementById('reset').onclick=resetScene;
+document.getElementById('again').onclick=resetScene;
+bindChoices(); resetScene();
+
+window.addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R')resetScene(); if(e.key==='1')choices.querySelector('[data-line="7"]')?.click(); if(e.key==='2')choices.querySelector('[data-line="8"]')?.click();});
+</script>
+</body>
+</html>
